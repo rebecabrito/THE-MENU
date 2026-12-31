@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Weekly Menu</title>
+<meta name="claude:search" content="Cartão compacto para planejar as refeições da semana, em fundo escuro e tons de vinho. Permite escrever o menu de cada dia e manter uma lista de compras.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#191919;--card:#242424;--ink:#efedea;--mute:#9b9792;--wine:#6e1f2a;--red:#d9655a;--line:#343434;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 'Source Serif 4',Georgia,serif}
+.card{max-width:720px;margin:8px auto;border:1px solid var(--line);border-radius:12px;padding:14px}
+h1{font-size:17px;margin:0}.sub{color:var(--red);font-style:italic;margin:2px 0 12px}
+#meals,.shop{display:grid;gap:8px}
+#meals{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.day,.shop{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;align-content:start;padding-bottom:8px}
+h2,h3{margin:0;padding:7px 10px;background:var(--wine);font:600 14px 'Source Serif 4',Georgia,serif}
+.meal{display:block;padding:6px 10px 0}
+.meal span{display:block;font-size:11px;font-style:italic;color:var(--red)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:6px;padding:4px 8px;width:100%;min-width:0}
+button{font:inherit;cursor:pointer;background:var(--wine);color:var(--ink);border:0;border-radius:6px;padding:4px 12px}
+:focus-visible{outline:2px solid var(--red)}
+.shop{margin-top:8px}
+ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0 10px;margin:0}
+li{display:flex;gap:4px;align-items:center;background:var(--bg);border-radius:20px;padding:3px 10px;max-width:100%}
+li label{display:flex;gap:6px;min-width:0;overflow-wrap:anywhere}
+input[type=checkbox]{width:auto;flex:none;accent-color:#9b2f3d}
+input:checked+span{text-decoration:line-through;color:var(--mute)}
+.del{background:none;color:var(--mute);padding:0 2px}
+form{display:flex;gap:8px;padding:0 10px}
+.card{max-width:520px;padding:10px}.sub{display:none}h1{margin-bottom:8px}
+#meals{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.day{padding:0}h2,h3{padding:4px 8px;font-size:12px}
+textarea{display:block;width:100%;resize:none;border:0;background:none;color:var(--ink);font:13px/1.35 'Source Serif 4',Georgia,serif;padding:5px 8px}
+.shop{margin-top:6px;padding-bottom:6px}.shop h2{margin-bottom:-2px}
+.card{max-width:720px}
+#meals{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+h3{font-size:14px;padding:6px 10px}textarea{font-size:14px;padding:8px 10px}
+h1,.sub{text-align:center}
+#meals{grid-template-columns:repeat(8,minmax(0,1fr))}
+.day{grid-column:span 2;text-align:center}.day:first-child{grid-column:2/span 2}textarea{text-align:center}
+@media(max-width:480px){#meals{grid-template-columns:repeat(2,minmax(0,1fr))}.day,.day:first-child{grid-column:auto}.day:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<section class="card">
+<h1>THE MENU</h1>
+<p class="sub">o que vamos comer esta semana</p>
+<div id="meals"></div>
+<small id="msg" role="status"></small>
+</section>
+<script>
+const $=id=>document.getElementById(id),KEY='hq27-menu';
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let d={menu:{},shop:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)d=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){$('msg').textContent='Não foi possível salvar neste navegador.'}}
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
+function render(){
+ $('meals').textContent='';
+ DAYS.forEach((day,n)=>{
+  const box=el('div');box.className='day';box.append(el('h3',day));
+  const inp=el('textarea'),k='d'+n;inp.rows=5;inp.setAttribute('aria-label','Menu de '+day);
+  inp.value=d.menu[k]??[0,1,2,3].map(i=>d.menu[n+'-'+i]).filter(Boolean).join(', ');
+  inp.oninput=()=>{d.menu[k]=inp.value;save()};
+  box.append(inp);
+  $('meals').append(box);
+ });
+}
+render();
+</script>
+</body>
+</html>
